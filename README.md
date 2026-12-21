@@ -4,7 +4,6 @@ Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, hexago
 
 ## Screenshots
 
-Original screenshots of the Spring Boot application running in Eclipse and VS Code, preserved unchanged from the repository history.
 
 ### Eclipse
 
