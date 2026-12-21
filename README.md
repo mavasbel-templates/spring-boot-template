@@ -17,9 +17,10 @@ Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, hexago
 
 - `src/main/java/com/mavasbel/template/core/`: pure domain code with no Spring or adapter imports: `GreetUseCase`, `errors`, algorithms `MergeSort` and `QuickSort`, collections `Node`, `Queue`, `Stack`, and `RunnableCallableExecutor`.
 - `src/main/java/com/mavasbel/template/ports/`: `LocalePort`, `SecretsPort`, `ClockPort`, `PersistencePort` (`save`, `findById`, `GreetingRecord`).
-- `src/main/java/com/mavasbel/template/adapters/`: `ResourceLocaleAdapter` (`en`/`es` bundles), `EnvSecretsAdapter` (deny by default), `SystemClockAdapter`, `JpaPersistenceAdapter` (Hibernate/JPA ORM behind `PersistencePort`, H2 in-memory runtime).
+- `src/main/java/com/mavasbel/template/adapters/`: `ResourceLocaleAdapter` (`en`/`es` bundles), `EnvSecretsAdapter` (deny by default), `SystemClockAdapter`, `SpringDataPersistenceAdapter` (Spring Data JPA `GreetingSpringDataRepository` behind `PersistencePort`, H2 runtime), `JpaPersistenceAdapter` (direct Hibernate/JPA adapter), and `web/` REST inbound adapter (`GreetingController`, validation DTOs, exception mapper).
 - `src/main/java/com/mavasbel/template/composition/`: `TemplateConfiguration` wires beans, `GreetingCli` maps errors to exit codes, `Application` starts the Spring context and runs the CLI.
-- `src/main/java/com/mavasbel/template/SpringBootTemplateApplication.java`: JVM entry point.
+- `src/main/java/com/mavasbel/template/SpringBootTemplateApplication.java`: CLI JVM entry point.
+- `src/main/java/com/mavasbel/template/ApiApplication.java`: HTTP API JVM entry point (`spring-boot-starter-web`).
 
 
 Core and ports contain no Spring or JPA imports. `core` depends only on `ports`; `adapters` implement ports; `composition` is the only wiring root.
@@ -50,6 +51,24 @@ docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk \
   -Dspring-boot.run.environmentVariables.GREETING_WORD=Hola \
   -Dspring-boot.run.environmentVariables.SECRETS_ALLOWED_PATHS=GREETING_WORD
 ```
+
+## HTTP API
+
+Run the API (default port 8080):
+
+```bash
+SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello \
+  ./mvnw -B -q spring-boot:run -Dspring-boot.run.main-class=com.mavasbel.template.ApiApplication
+```
+
+| Method | Path | Behavior |
+|---|---|---|
+| `POST` | `/api/greetings` | Body `{"name":"Ada","locale":"en"}`; `locale` defaults to `en` when absent or blank; returns `201` with `{id, locale, name, greeting}`. |
+| `GET` | `/api/greetings/{id}` | Returns the stored record, or `404` `{"error":"error.not_found"}`. |
+| `GET` | `/api/greetings` | Lists stored records ordered by id. |
+| `GET` | `/api/greetings/health` | Returns `ok`. |
+
+Invalid input maps to `400` with `{"error":"error.config_invalid"}`; missing or denied configuration maps to `503` with `{"error":"error.missing_config"}`.
 
 ## IDE import and run
 
@@ -82,7 +101,7 @@ Values come from the runtime environment; `.env.example` lists names only.
 | `SECRETS_ALLOWED_PATHS` | When reading any secret | Comma-separated allow-list of environment names; empty or unset denies every secret. |
 | `GREETING_WORD` | When greeting | Secret word inserted into the greeting; must be allowed by `SECRETS_ALLOWED_PATHS` and non-blank. |
 
-Persistence uses the `PersistencePort` in `ports/` with `JpaPersistenceAdapter` in `adapters/` (Hibernate ORM via Spring Boot JPA auto-configuration; H2 in-memory datasource configured in `application.properties`). Core and ports contain no JPA or Spring imports; tests use `InMemoryPersistenceAdapter` for unit/component and real Hibernate/H2 in live/e2e tiers. No database configuration name is required.
+Persistence uses the `PersistencePort` in `ports/` with `SpringDataPersistenceAdapter` and `GreetingSpringDataRepository` in `adapters/` (Spring Data JPA/Hibernate ORM; H2 in-memory datasource configured in `application.properties`, schema created by Flyway migration `src/main/resources/db/migration/V1__initial.sql`, Hibernate validates it on startup). `JpaPersistenceAdapter` remains a direct Hibernate/JPA adapter behind the same port. Core and ports contain no JPA or Spring imports; tests use `InMemoryPersistenceAdapter` for component/unit flows and real Hibernate/H2 in live/e2e tiers. No database configuration name is required.
 
 Run (Maven only): `SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello ./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="en Ada"`.
 
@@ -121,9 +140,9 @@ SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello \
 
 ## Persistence contract and data model
 
-`PersistencePort` defines `save(locale, name, greeting)` returning the new id and `findById(id)` returning `Optional<GreetingRecord>`. `GreetingRecord` is the port-level record shared by the use case and adapters.
+`PersistencePort` defines `save(locale, name, greeting)` returning the new id, `findById(id)` returning `Optional<GreetingRecord>`, and `findAll()` returning `List<GreetingRecord>`. `GreetingRecord` is the port-level record shared by the use case and adapters.
 
-`JpaPersistenceAdapter` implements the port using `EntityManagerFactory` and maps `GreetingRecord` to `GreetingEntity`; JPA/Hibernate and H2 stay inside the adapter. `InMemoryPersistenceAdapter` in test support is the fake used by unit and component tests. The live tier exercises the real Hibernate/H2 adapter, including a closed-factory dependency failure; the e2e tier exercises the Spring composition root with H2 persistence.
+`SpringDataPersistenceAdapter` implements the port through Spring Data JPA repository `GreetingSpringDataRepository` and maps `GreetingRecord` to `GreetingEntity`; JPA/Hibernate and H2 stay inside `adapters/`. `InMemoryPersistenceAdapter` in test support is the fake used by unit and component tests. The live tier exercises the real Hibernate/H2 adapter, including a closed-factory dependency failure; the e2e tier exercises the Spring composition root with H2 persistence, Flyway schema migration and the REST controller.
 
 
 To replace H2 or JPA with another database/ORM, add or replace an adapter implementing `PersistencePort` in `adapters/`, wire it in `composition/TemplateConfiguration`, and keep `core/`, `ports/` and `GreetingRecord` unchanged.
@@ -131,7 +150,7 @@ To replace H2 or JPA with another database/ORM, add or replace an adapter implem
 ## Greeting flow
 
 
-1. `SpringBootTemplateApplication` starts `Application`, which runs `GreetingCli` with the CLI arguments and injected ports.
+1. `SpringBootTemplateApplication` starts `Application`, which runs `GreetingCli` with the CLI arguments and injected ports. `ApiApplication` starts the servlet container and exposes the REST controller.
 2. `GreetingCli` validates argument count and delegates to `GreetUseCase`.
 3. `GreetUseCase` validates locale/name/secret, loads the locale bundle, reads the clock and persists the greeting through `PersistencePort`.
 4. Success prints the greeting; invalid input raises `BadInputError` (exit 2) and missing or denied configuration raises `MissingError` (exit 3).
@@ -145,7 +164,7 @@ Each tier runs with `eclipse-temurin:25-jdk`; one command per tier:
 | Unit | `./mvnw -B test` | Per-behaviour positive and negative tests, ArchUnit layering rules, in-memory persistence fake. |
 | Component | `./mvnw -B test -Dtest.groups=component` | Use case through `GreetingCli` with fake port implementations. |
 | Live | `./mvnw -B test -Dtest.groups=live` | Real resource bundles, process environment adapter, system clock, real Hibernate/H2 ORM adapter positive and closed-factory negative. |
-| E2E | `./mvnw -B test -Dtest.groups=e2e -Djacoco.exec.file=target/jacoco-e2e.exec` then `./mvnw -B jacoco:report@e2e-report jacoco:check@e2e-check -Djacoco.exec.file=target/jacoco-e2e.exec` | Real Spring composition root (including JPA/H2 persistence through `GreetUseCase`) plus pure core use cases; positive/negative scenarios; 100 % line and branch coverage over main source (JVM entry point class excluded). |
+| E2E | `./mvnw -B test -Dtest.groups=e2e -Djacoco.exec.file=target/jacoco-e2e.exec` then `./mvnw -B jacoco:report@e2e-report jacoco:check@e2e-check -Djacoco.exec.file=target/jacoco-e2e.exec` | Real Spring composition root (including Spring Data JPA/Flyway/H2 persistence, REST controller, exception mapper and `GreetUseCase`) plus pure core use cases; positive/negative scenarios; 100 % line and branch coverage over main source (JVM entry point classes excluded). |
 
 Examples with Docker:
 
@@ -191,7 +210,7 @@ The build is Maven-only through `./mvnw`. Use JDK 25 directly or the `eclipse-te
 ## Use recommendations
 
 - Use this template for a standalone JVM CLI/service starter that needs strict hexagonal boundaries, a JPA/H2 baseline and enforced quality gates.
-- Do not use it for a web/HTTP API without adding the corresponding inbound adapter and ports; the template intentionally exposes only the CLI entry point.
+- Use the included REST inbound adapter (`ApiApplication`, `GreetingController`) as the HTTP baseline; add new endpoints in `adapters/web/` and keep business rules in `core/` and `ports/`.
 - Keep secrets in the runtime environment. Prefer an explicit `SECRETS_ALLOWED_PATHS` allow-list and never commit secret values; `.env.example` names only.
 - Keep `core` pure and replace infrastructure by swapping adapters behind ports, not by importing framework types into domain code.
 - Run mutation testing after every behavior change; kill surviving mutants with tests or document equivalent mutants with a proven reason.

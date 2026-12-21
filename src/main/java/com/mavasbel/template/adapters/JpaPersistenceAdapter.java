@@ -4,6 +4,7 @@ import com.mavasbel.template.ports.GreetingRecord;
 import com.mavasbel.template.ports.PersistencePort;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import java.util.List;
 import java.util.Optional;
 
 public final class JpaPersistenceAdapter implements PersistencePort {
@@ -23,6 +24,22 @@ public final class JpaPersistenceAdapter implements PersistencePort {
             entityManager.persist(entity);
             entityManager.getTransaction().commit();
             return entity.getId();
+        } finally {
+            entityManager.close();
+        }
+    }
+
+    @Override
+    public List<GreetingRecord> findAll() {
+        EntityManager entityManager = entityManagerFactory.createEntityManager();
+        try {
+            return entityManager
+                    .createQuery("select g from GreetingEntity g order by g.id", GreetingEntity.class)
+                    .getResultList()
+                    .stream()
+                    .map(found ->
+                            new GreetingRecord(found.getId(), found.getLocale(), found.getName(), found.getGreeting()))
+                    .toList();
         } finally {
             entityManager.close();
         }

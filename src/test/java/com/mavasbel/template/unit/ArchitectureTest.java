@@ -49,7 +49,8 @@ class ArchitectureTest {
                         "com.mavasbel.template.adapters..",
                         "com.mavasbel.template.ports..",
                         "com.mavasbel.template.core..",
-                        "jakarta..")
+                        "jakarta..",
+                        "org.springframework..")
                 .check(classes);
     }
 }

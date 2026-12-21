@@ -2,6 +2,7 @@ package com.mavasbel.template.core;
 
 import com.mavasbel.template.core.errors.BadInputError;
 import com.mavasbel.template.ports.ClockPort;
+import com.mavasbel.template.ports.GreetingRecord;
 import com.mavasbel.template.ports.LocalePort;
 import com.mavasbel.template.ports.PersistencePort;
 import com.mavasbel.template.ports.SecretsPort;
@@ -21,6 +22,10 @@ public final class GreetUseCase {
     }
 
     public String greet(String localeTag, String name) {
+        return greetAndSave(localeTag, name).greeting();
+    }
+
+    public GreetingRecord greetAndSave(String localeTag, String name) {
         if (name == null || name.isBlank()) {
             throw new BadInputError("error.config_invalid", "name");
         }
@@ -30,9 +35,6 @@ public final class GreetUseCase {
         String greeting =
                 template.replace("{greeting}", word).replace("{name}", name).replace("{date}", date);
         long id = persistence.save(localeTag, name, greeting);
-        return persistence
-                .findById(id)
-                .orElseThrow(() -> new IllegalStateException("missing saved greeting: " + id))
-                .greeting();
+        return persistence.findById(id).orElseThrow(() -> new IllegalStateException("missing saved greeting: " + id));
     }
 }

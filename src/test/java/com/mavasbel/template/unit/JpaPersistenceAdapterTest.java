@@ -17,7 +17,9 @@ import com.mavasbel.template.ports.GreetingRecord;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.TypedQuery;
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -88,6 +90,34 @@ class JpaPersistenceAdapterTest {
         assertEquals("es", found.get().locale());
         assertEquals("Ada", found.get().name());
         assertEquals("Hola", found.get().greeting());
+        verify(entityManager).close();
+    }
+
+    @Test
+    void listsAllRecordsAndClosesEntityManager() throws Exception {
+        GreetingEntity entity = new GreetingEntity("es", "Ada", "Hola");
+        Field id = GreetingEntity.class.getDeclaredField("id");
+        id.setAccessible(true);
+        id.set(entity, 3L);
+        @SuppressWarnings("unchecked")
+        TypedQuery<GreetingEntity> query = mock(TypedQuery.class);
+        when(factory.createEntityManager()).thenReturn(entityManager);
+        when(entityManager.createQuery("select g from GreetingEntity g order by g.id", GreetingEntity.class))
+                .thenReturn(query);
+        when(query.getResultList()).thenReturn(List.of(entity));
+        assertEquals(List.of(new GreetingRecord(3L, "es", "Ada", "Hola")), adapter.findAll());
+        verify(entityManager).close();
+    }
+
+    @Test
+    void negativeCaseListFailureStillClosesEntityManager() {
+        @SuppressWarnings("unchecked")
+        TypedQuery<GreetingEntity> query = mock(TypedQuery.class);
+        when(factory.createEntityManager()).thenReturn(entityManager);
+        when(entityManager.createQuery("select g from GreetingEntity g order by g.id", GreetingEntity.class))
+                .thenReturn(query);
+        when(query.getResultList()).thenThrow(new IllegalStateException("db down"));
+        assertThrows(IllegalStateException.class, () -> adapter.findAll());
         verify(entityManager).close();
     }
 

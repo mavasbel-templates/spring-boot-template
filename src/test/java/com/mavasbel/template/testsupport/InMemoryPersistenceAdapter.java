@@ -2,7 +2,9 @@ package com.mavasbel.template.testsupport;
 
 import com.mavasbel.template.ports.GreetingRecord;
 import com.mavasbel.template.ports.PersistencePort;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -21,5 +23,12 @@ public final class InMemoryPersistenceAdapter implements PersistencePort {
     @Override
     public Optional<GreetingRecord> findById(long id) {
         return Optional.ofNullable(records.get(id));
+    }
+
+    @Override
+    public List<GreetingRecord> findAll() {
+        return records.values().stream()
+                .sorted(Comparator.comparingLong(GreetingRecord::id))
+                .toList();
     }
 }

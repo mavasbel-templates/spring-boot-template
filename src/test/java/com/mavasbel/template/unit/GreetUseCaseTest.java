@@ -12,6 +12,7 @@ import com.mavasbel.template.ports.LocalePort;
 import com.mavasbel.template.ports.PersistencePort;
 import com.mavasbel.template.ports.SecretsPort;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,11 @@ class GreetUseCaseTest {
             @Override
             public Optional<GreetingRecord> findById(long id) {
                 return Optional.empty();
+            }
+
+            @Override
+            public List<GreetingRecord> findAll() {
+                return List.of();
             }
         };
         GreetUseCase useCase = new GreetUseCase(locale, name -> "Hi", clock, missing);
