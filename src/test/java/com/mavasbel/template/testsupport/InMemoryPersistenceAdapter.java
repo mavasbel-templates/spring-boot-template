@@ -1,0 +1,25 @@
+package com.mavasbel.template.testsupport;
+
+import com.mavasbel.template.ports.GreetingRecord;
+import com.mavasbel.template.ports.PersistencePort;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+public final class InMemoryPersistenceAdapter implements PersistencePort {
+
+    private final Map<Long, GreetingRecord> records = new HashMap<>();
+    private long nextId = 1L;
+
+    @Override
+    public long save(String locale, String name, String greeting) {
+        long id = nextId++;
+        records.put(id, new GreetingRecord(id, locale, name, greeting));
+        return id;
+    }
+
+    @Override
+    public Optional<GreetingRecord> findById(long id) {
+        return Optional.ofNullable(records.get(id));
+    }
+}

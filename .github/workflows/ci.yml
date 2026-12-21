@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  java:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Format check
+        run: ./mvnw -B spotless:check
+      - name: Static analysis
+        run: ./mvnw -B spotbugs:check
+      - name: Architecture and secrets
+        run: bash scripts/check_arch.sh && bash scripts/check_secrets.sh
+      - name: Unit tier
+        run: ./mvnw -B test
+      - name: Component tier
+        run: ./mvnw -B test -Dtest.groups=component
+      - name: Live tier
+        run: ./mvnw -B test -Dtest.groups=live
+      - name: E2E tier and coverage
+        run: |
+          ./mvnw -B test -Dtest.groups=e2e -Djacoco.exec.file=target/jacoco-e2e.exec
+          ./mvnw -B jacoco:report@e2e-report jacoco:check@e2e-check -Djacoco.exec.file=target/jacoco-e2e.exec
+      - name: Mutation
+        run: ./mvnw -B org.pitest:pitest-maven:mutationCoverage
+      - name: Granularity
+        run: bash scripts/check_granularity.sh

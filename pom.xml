@@ -1,67 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>2.5.2</version>
-		<!-- <relativePath /> lookup parent from repository -->
+		<version>4.2.1</version>
+		<relativePath/>
 	</parent>
-
-	<groupId>com.springboot.standalone</groupId>
-	<artifactId>Application</artifactId>
+	<groupId>com.mavasbel.template</groupId>
+	<artifactId>spring-boot-template</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<!-- <packaging>jar</packaging> -->
-	<name>spring-boot-standalone</name>
-	<description>Standalone Spring Boot application</description>
-
+	<name>spring-boot-template</name>
+	<description>Hexagonal Spring Boot template (Java 25, Spring Boot 4.2.1)</description>
+	<licenses>
+		<license>
+			<name>Apache License, Version 2.0</name>
+			<url>https://www.apache.org/licenses/LICENSE-2.0</url>
+		</license>
+	</licenses>
 	<properties>
-		<java.version>16</java.version>
-		<start-class>com.springboot.standalone.Application</start-class>
+		<java.version>25</java.version>
+		<jacoco.version>0.8.16</jacoco.version>
+		<spotless.version>3.12.0</spotless.version>
+		<spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
+		<pitest.version>1.31.0</pitest.version>
+		<pitest.junit5.version>1.2.3</pitest.junit5.version>
+		<archunit.version>1.5.1</archunit.version>
+		<jacoco.exec.file>${project.build.directory}/jacoco.exec</jacoco.exec.file>
 	</properties>
-
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
-			<exclusions>
-				<exclusion>
-					<groupId>org.springframework.boot</groupId>
-					<artifactId>spring-boot-starter-logging</artifactId>
-				</exclusion>
-			</exclusions>
 		</dependency>
-		<!-- <dependency> -->
-		<!-- <groupId>org.springframework.boot</groupId> -->
-		<!-- <artifactId>spring-boot-starter-web</artifactId> -->
-		<!-- </dependency> -->
-		<!-- <dependency> -->
-		<!-- <groupId>org.springframework.session</groupId> -->
-		<!-- <artifactId>spring-session-core</artifactId> -->
-		<!-- </dependency> -->
-		<!-- <dependency> -->
-		<!-- <groupId>org.springframework.boot</groupId> -->
-		<!-- <artifactId>spring-boot-devtools</artifactId> -->
-		<!-- <scope>runtime</scope> -->
-		<!-- <optional>true</optional> -->
-		<!-- </dependency> -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-log4j2</artifactId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>com.googlecode.json-simple</groupId>
-			<artifactId>json-simple</artifactId>
-			<version>1.1.1</version>
-		</dependency>
-
-		<!-- Test dependencies -->
-		<dependency>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-core</artifactId>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -69,36 +49,131 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.junit.vintage</groupId>
-			<artifactId>junit-vintage-engine</artifactId>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<version>${archunit.version}</version>
 			<scope>test</scope>
-			<exclusions>
-				<exclusion>
-					<groupId>org.hamcrest</groupId>
-					<artifactId>hamcrest-core</artifactId>
-				</exclusion>
-			</exclusions>
 		</dependency>
 	</dependencies>
-
 	<build>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
-				<!-- <configuration> -->
-				<!-- <mainClass>com.springboot.standalone.Application</mainClass> -->
-				<!-- <layout>ZIP</layout> -->
-				<!-- </configuration> -->
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.7.0</version>
 				<configuration>
-					<skipTests>false</skipTests>
+					<groups>${test.groups}</groups>
+					<systemPropertyVariables>
+						<user.language>en</user.language>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>${jacoco.version}</version>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals><goal>prepare-agent</goal></goals>
+						<configuration>
+							<destFile>${jacoco.exec.file}</destFile>
+							<propertyName>argLine</propertyName>
+						</configuration>
+					</execution>
+					<execution>
+						<id>e2e-report</id>
+						<phase>none</phase>
+						<goals><goal>report</goal></goals>
+						<configuration>
+							<dataFile>${jacoco.exec.file}</dataFile>
+							<outputDirectory>${project.build.directory}/reports/jacoco-e2e</outputDirectory>
+							<excludes>
+								<exclude>com/mavasbel/template/SpringBootTemplateApplication.class</exclude>
+							</excludes>
+						</configuration>
+					</execution>
+					<execution>
+						<id>e2e-check</id>
+						<phase>none</phase>
+						<goals><goal>check</goal></goals>
+						<configuration>
+							<dataFile>${jacoco.exec.file}</dataFile>
+							<excludes>
+								<exclude>com/mavasbel/template/SpringBootTemplateApplication.class</exclude>
+							</excludes>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>1.00</minimum></limit>
+										<limit><counter>BRANCH</counter><value>COVEREDRATIO</value><minimum>1.00</minimum></limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+				<version>${pitest.version}</version>
+				<dependencies>
+					<dependency>
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-junit5-plugin</artifactId>
+						<version>${pitest.junit5.version}</version>
+					</dependency>
+				</dependencies>
+				<configuration>
+					<targetClasses>
+						<param>com.mavasbel.template.core.**</param>
+						<param>com.mavasbel.template.adapters.**</param>
+					</targetClasses>
+					<targetTests>
+						<param>com.mavasbel.template.unit.**</param>
+						<param>com.mavasbel.template.component.**</param>
+					</targetTests>
+					<outputFormats><param>XML</param><param>HTML</param></outputFormats>
+					<mutationThreshold>100</mutationThreshold>
+					<coverageThreshold>100</coverageThreshold>
+					<failWhenNoMutations>true</failWhenNoMutations>
+					<timestampedReports>false</timestampedReports>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>${spotless.version}</version>
+				<configuration>
+					<java>
+						<palantirJavaFormat/>
+						<removeUnusedImports/>
+					</java>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>com.github.spotbugs</groupId>
+				<artifactId>spotbugs-maven-plugin</artifactId>
+				<version>${spotbugs.plugin.version}</version>
+				<configuration>
+					<effort>Max</effort>
+					<threshold>Medium</threshold>
+					<excludeFilterFile>${project.basedir}/spotbugs-exclude.xml</excludeFilterFile>
 				</configuration>
 			</plugin>
 		</plugins>
 	</build>
-
+	<profiles>
+		<profile>
+			<id>default-groups</id>
+			<activation><activeByDefault>true</activeByDefault></activation>
+			<properties><test.groups>unit</test.groups></properties>
+		</profile>
+	</profiles>
 </project>
