@@ -30,7 +30,7 @@ for name in architecture sequence-greet data-model test-gates run-flow; do
   need_file "docs/diagrams/$name.drawio"
   need_file "docs/diagrams/$name.drawio.svg"
   if [ -f "$root/docs/diagrams/$name.drawio.svg" ]; then
-    xmllint --noout "$root/docs/diagrams/$name.drawio.svg" || fail=$((fail + 1))
+    python3 -c 'import sys, xml.etree.ElementTree as ET; ET.parse(sys.argv[1])' "$root/docs/diagrams/$name.drawio.svg" || fail=$((fail + 1))
   fi
 done
 
