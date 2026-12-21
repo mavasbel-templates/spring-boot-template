@@ -2,6 +2,18 @@
 
 Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, hexagonal `core` / `ports` / `adapters` / `composition`, four test tiers, 100 % line and branch e2e coverage, 100 % PIT mutation score over `core` and `adapters`, Apache-2.0.
 
+## Screenshots
+
+Original screenshots of the Spring Boot application running in Eclipse and VS Code are preserved unchanged from the legacy repository (pre-`185c9244` README, source URLs `java_springboot_eclipse.png` and `java_springboot_vscode.png` on `githubprojectsfiles.s3.us-west-1.amazonaws.com`).
+
+### Eclipse
+
+![Spring Boot application running in Eclipse](docs/images/java_springboot_eclipse.png)
+
+### VS Code
+
+![Spring Boot application running in VS Code](docs/images/java_springboot_vscode.png)
+
 ## Architecture
 
 - `src/main/java/com/mavasbel/template/core/`: pure domain code with no Spring or adapter imports: `GreetUseCase`, `errors`, algorithms `MergeSort` and `QuickSort`, collections `Node`, `Queue`, `Stack`, and `RunnableCallableExecutor`.
@@ -9,6 +21,59 @@ Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, hexago
 - `src/main/java/com/mavasbel/template/adapters/`: `ResourceLocaleAdapter` (`en`/`es` bundles), `EnvSecretsAdapter` (deny by default), `SystemClockAdapter`, `JpaPersistenceAdapter` (Hibernate/JPA ORM behind `PersistencePort`, H2 in-memory runtime).
 - `src/main/java/com/mavasbel/template/composition/`: `TemplateConfiguration` wires beans, `GreetingCli` maps errors to exit codes, `Application` starts the Spring context and runs the CLI.
 - `src/main/java/com/mavasbel/template/SpringBootTemplateApplication.java`: JVM entry point.
+
+![Architecture: Hexagonal dependency graph](docs/diagrams/architecture.drawio.svg)
+
+Core and ports contain no Spring or JPA imports. `core` depends only on `ports`; `adapters` implement ports; `composition` is the only wiring root.
+
+## Quick start
+
+Prerequisites:
+
+- JDK 25 and a POSIX shell for `./mvnw`.
+- Docker optional (examples use `eclipse-temurin:25-jdk`).
+- No Gradle: this template uses Maven only (`pom.xml`, `mvnw`).
+
+Run on the host:
+
+```bash
+SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello \
+  ./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="en Ada"
+```
+
+Expected success output contains a greeting with the configured word, the name and a date, printed by `GreetingCli`; errors print `error: <message>` to stderr and exit with code 2 or 3.
+
+Run in the pinned JDK 25 container:
+
+```bash
+docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk \
+  ./mvnw -B -q spring-boot:run \
+  -Dspring-boot.run.arguments="es Ada" \
+  -Dspring-boot.run.environmentVariables.GREETING_WORD=Hola \
+  -Dspring-boot.run.environmentVariables.SECRETS_ALLOWED_PATHS=GREETING_WORD
+```
+
+## IDE import and run
+
+### Eclipse
+
+1. File → Import → Maven → Existing Maven Projects.
+2. Select the repository root containing `pom.xml` and finish the import.
+3. Use an installed JDK 25 for the workspace/project (Window → Preferences → Java → Installed JREs).
+4. Run `SpringBootTemplateApplication` as a Java Application with environment variables `SECRETS_ALLOWED_PATHS=GREETING_WORD` and `GREETING_WORD=Hello` and program arguments `en Ada`.
+5. Alternatively run `./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="en Ada"` in the terminal.
+
+The restored Eclipse screenshot above shows the application running in Eclipse.
+
+### VS Code
+
+1. Install the Extension Pack for Java.
+2. Open the repository root; let Maven import the project from `pom.xml`.
+3. Select a JDK 25 runtime for the workspace (Java: Configure Java Runtime).
+4. Run `SpringBootTemplateApplication` from the Run and Debug panel with `SECRETS_ALLOWED_PATHS=GREETING_WORD`, `GREETING_WORD=Hello` and arguments `en Ada`.
+5. Alternatively use the same `./mvnw spring-boot:run` command in the integrated terminal.
+
+The restored VS Code screenshot above shows the application running in VS Code.
 
 ## Configuration
 
@@ -23,6 +88,14 @@ Persistence uses the `PersistencePort` in `ports/` with `JpaPersistenceAdapter` 
 
 Run (Maven only): `SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello ./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="en Ada"`.
 
+Example environment block:
+
+```bash
+export SECRETS_ALLOWED_PATHS=GREETING_WORD
+export GREETING_WORD=Hello
+./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="en Ada"
+```
+
 ## Error contract
 
 Errors are printed to stderr with the prefix `error: `. Messages use the requested locale when its bundle exists, otherwise English.
@@ -32,6 +105,40 @@ Errors are printed to stderr with the prefix `error: `. Messages use the request
 | 0 | — | Greeting: `{greeting}, {name}! ({date})` | Valid locale and name with configured secret. |
 | 2 | `error.config_invalid` | `invalid configuration: {name}` / `configuración no válida: {name}` | Wrong argument count (`ARGS`), blank or null name (`name`), unknown locale (`LOCALE`). |
 | 3 | `error.missing_config` | `missing configuration: {name}` / `falta la configuración: {name}` | `GREETING_WORD` not allowed by `SECRETS_ALLOWED_PATHS`, absent, or blank. |
+
+Examples:
+
+```bash
+# Exit 2: unknown locale
+SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello \
+  ./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="fr Ada"
+
+# Exit 2: missing or extra CLI arguments
+SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello \
+  ./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="en"
+
+# Exit 3: secret not allow-listed or absent
+./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="en Ada"
+```
+
+## Persistence contract and data model
+
+`PersistencePort` defines `save(locale, name, greeting)` returning the new id and `findById(id)` returning `Optional<GreetingRecord>`. `GreetingRecord` is the port-level record shared by the use case and adapters.
+
+`JpaPersistenceAdapter` implements the port using `EntityManagerFactory` and maps `GreetingRecord` to `GreetingEntity`; JPA/Hibernate and H2 stay inside the adapter. `InMemoryPersistenceAdapter` in test support is the fake used by unit and component tests. The live tier exercises the real Hibernate/H2 adapter, including a closed-factory dependency failure; the e2e tier exercises the Spring composition root with H2 persistence.
+
+![Data model: Persistence port and ORM mapping](docs/diagrams/data-model.drawio.svg)
+
+To replace H2 or JPA with another database/ORM, add or replace an adapter implementing `PersistencePort` in `adapters/`, wire it in `composition/TemplateConfiguration`, and keep `core/`, `ports/` and `GreetingRecord` unchanged.
+
+## Greeting flow
+
+![Sequence: Greeting use case and persistence](docs/diagrams/sequence-greet.drawio.svg)
+
+1. `SpringBootTemplateApplication` starts `Application`, which runs `GreetingCli` with the CLI arguments and injected ports.
+2. `GreetingCli` validates argument count and delegates to `GreetUseCase`.
+3. `GreetUseCase` validates locale/name/secret, loads the locale bundle, reads the clock and persists the greeting through `PersistencePort`.
+4. Success prints the greeting; invalid input raises `BadInputError` (exit 2) and missing or denied configuration raises `MissingError` (exit 3).
 
 ## Test tiers
 
@@ -44,7 +151,19 @@ Each tier runs with `eclipse-temurin:25-jdk`; one command per tier:
 | Live | `./mvnw -B test -Dtest.groups=live` | Real resource bundles, process environment adapter, system clock, real Hibernate/H2 ORM adapter positive and closed-factory negative. |
 | E2E | `./mvnw -B test -Dtest.groups=e2e -Djacoco.exec.file=target/jacoco-e2e.exec` then `./mvnw -B jacoco:report@e2e-report jacoco:check@e2e-check -Djacoco.exec.file=target/jacoco-e2e.exec` | Real Spring composition root (including JPA/H2 persistence through `GreetUseCase`) plus pure core use cases; positive/negative scenarios; 100 % line and branch coverage over main source (JVM entry point class excluded). |
 
+Examples with Docker:
+
+```bash
+docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk ./mvnw -B test
+docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk ./mvnw -B test -Dtest.groups=component
+docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk ./mvnw -B test -Dtest.groups=live
+docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk ./mvnw -B test -Dtest.groups=e2e -Djacoco.exec.file=target/jacoco-e2e.exec
+docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk ./mvnw -B jacoco:report@e2e-report jacoco:check@e2e-check -Djacoco.exec.file=target/jacoco-e2e.exec
+```
+
 ## Quality gates
+
+![Flowchart: Four test tiers and quality gates](docs/diagrams/test-gates.drawio.svg)
 
 - Format: `./mvnw -B spotless:check` (and `./mvnw -B spotless:apply` to fix).
 - Static analysis: `./mvnw -B spotbugs:check`.
@@ -53,9 +172,56 @@ Each tier runs with `eclipse-temurin:25-jdk`; one command per tier:
 - Scenario granularity and import policy: `bash scripts/check_granularity.sh` (`missing: 0`, `violations: 0`); also enforces Maven-only build (`pom.xml` + executable `mvnw`, no Gradle files) and rejects relative imports in Java/TS/Python source.
 - Build system: Maven only (`pom.xml`, Maven Wrapper `./mvnw`); do not add Gradle files. All source imports are package-qualified (`com.mavasbel.template...`); relative imports are rejected by the gate.
 
+Mutation command in Docker:
+
+```bash
+docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk \
+  ./mvnw -B org.pitest:pitest-maven:mutationCoverage
+```
+
+## Build and run flow
+
+![Flowchart: Build and run paths](docs/diagrams/run-flow.drawio.svg)
+
+The build is Maven-only through `./mvnw`. Use JDK 25 directly or the `eclipse-temurin:25-jdk` image so the compiler and test runtime match CI. Configuration comes from environment variables; `SECRETS_ALLOWED_PATHS` gates access to `GREETING_WORD`.
+
+## Adding a feature
+
+1. Define the capability in the domain: add or extend a use case in `core/` using only existing or new port interfaces.
+2. Add the port interface and its abstraction types to `ports/`. Keep Spring, JPA and external SDK types out of `core/` and `ports/`.
+3. Implement the adapter in `adapters/` and wire it in `composition/TemplateConfiguration`.
+4. Add locale messages to `src/main/resources/locales/en.json` and `es.json` when user-facing text or errors are added.
+5. Add positive and negative tests in `unit`, `component` (fakes at ports), `live` (real adapter) and `e2e` (real composition root). Tag scenarios consistently so `scripts/check_granularity.sh` can verify granularity.
+6. Run format, static analysis, architecture, secrets, all tiers, e2e coverage, mutation and granularity gates before committing.
+
+## Use recommendations
+
+- Use this template for a standalone JVM CLI/service starter that needs strict hexagonal boundaries, a JPA/H2 baseline and enforced quality gates.
+- Do not use it for a web/HTTP API without adding the corresponding inbound adapter and ports; the template intentionally exposes only the CLI entry point.
+- Keep secrets in the runtime environment. Prefer an explicit `SECRETS_ALLOWED_PATHS` allow-list and never commit secret values; `.env.example` names only.
+- Keep `core` pure and replace infrastructure by swapping adapters behind ports, not by importing framework types into domain code.
+- Run mutation testing after every behavior change; kill surviving mutants with tests or document equivalent mutants with a proven reason.
+- Keep all imports package-qualified and the build Maven-only; both rules are enforced by gates.
+- Run the e2e tier last after the lower tiers are green, and verify 100 % line and branch e2e coverage.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Exit 3 with `missing configuration: GREETING_WORD` | Secret absent, blank, or not allow-listed | Export both `SECRETS_ALLOWED_PATHS=GREETING_WORD` and a non-blank `GREETING_WORD` |
+| Exit 2 with `invalid configuration: LOCALE` | Unknown locale or custom bundle missing | Use `en` or `es`; add the locale bundle and adapter if extending locales |
+| Exit 2 with `invalid configuration: ARGS` or `name` | Wrong argument count or blank name | Pass exactly `locale name` with a non-blank name |
+| Unsupported class version or JDK mismatch | Host JDK is not 25 | Select JDK 25 or run with `eclipse-temurin:25-jdk` Docker image |
+| `./mvnw: Permission denied` | Wrapper not executable after copy | Restore executable bit or invoke via `bash mvnw`; commit the executable bit |
+| JPA/H2 startup failure | Invalid datasource URL or Hibernate mapping in `application.properties`/entity | Check the stack trace, keep H2/JPA configuration and `GreetingEntity` aligned, rerun live/e2e tiers |
+| `spotless:check` fails | Formatting drift | Run `./mvnw -B spotless:apply` and rerun checks |
+| `spotbugs:check` fails | New static-analysis finding | Fix the finding; only add a documented exclusion for a proven false positive |
+| PIT survivor or no-coverage mutant | Behavior not exercised by unit/component tests | Add a killing test or document an equivalent mutant with proof |
+| Granularity/import gate fails | Missing tier scenario, Gradle file, or relative import | Add tagged positive/negative scenarios, remove Gradle files, use package-qualified imports |
+
 ## CI
 
-`.github/workflows/ci.yml` runs on `ubuntu-26.04` with Temurin 25 and `actions/checkout@v7.0.1`, executing format, static analysis, architecture/secrets, all four tiers, e2e coverage, mutation, and granularity/import/Maven-only checks via `./mvnw` only.
+`.github/workflows/ci.yml` runs on `ubuntu-26.04` with Temurin 25 and `actions/checkout@v7.0.1`, executing format, static analysis, architecture/secrets, all four tiers, e2e coverage, mutation, granularity/import/Maven-only, and README asset/link checks via `./mvnw` only.
 
 ## License
 

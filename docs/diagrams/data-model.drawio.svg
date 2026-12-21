@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+<text x="600" y="34" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#111827">Data model: Persistence port and ORM mapping</text>
+<line x1="760" y1="140" x2="300" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="300" y1="140" x2="380" y2="140" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="910" y1="180" x2="910" y2="280" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="910" y1="360" x2="910" y2="460" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="190" y1="280" x2="170" y2="180" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="100" width="260" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="170" y="131" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">PersistencePort</text>
+<text x="170" y="149" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">save / findById</text>
+<rect x="380" y="100" width="300" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="530" y="131" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">GreetingRecord</text>
+<text x="530" y="149" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">id, locale, name, greeting</text>
+<rect x="760" y="100" width="300" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="910" y="131" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">JpaPersistenceAdapter</text>
+<text x="910" y="149" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">JPA / Hibernate</text>
+<rect x="760" y="280" width="300" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="910" y="311" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">GreetingEntity</text>
+<text x="910" y="329" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">JPA entity</text>
+<rect x="760" y="460" width="300" height="70" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="910" y="486" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">H2 table</text>
+<text x="910" y="504" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">greeting records</text>
+<rect x="40" y="280" width="300" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="190" y="311" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">InMemoryPersistenceAdapter</text>
+<text x="190" y="329" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">test fake (unit/component)</text>
+<rect x="40" y="460" width="400" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="240" y="491" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Rule: JPA and Spring types stay</text>
+<text x="240" y="509" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">outside core/ and ports/</text>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs></svg>

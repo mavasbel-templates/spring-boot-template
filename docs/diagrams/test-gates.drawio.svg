@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+<text x="600" y="34" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#111827">Flowchart: Four test tiers and quality gates</text>
+<line x1="270" y1="128" x2="470" y2="610" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="600" y1="128" x2="650" y2="278" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="650" y1="128" x2="790" y2="610" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1035" y1="165" x2="1035" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="920" y1="278" x2="790" y2="610" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="650" y1="278" x2="790" y2="610" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="270" y1="278" x2="470" y2="610" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="270" y1="428" x2="470" y2="610" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="550" y1="428" x2="470" y2="610" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="715" y1="465" x2="630" y2="570" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="880" y1="428" x2="790" y2="610" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="90" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="155" y="119" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Unit</text>
+<text x="155" y="136" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">./mvnw -B test</text>
+<rect x="320" y="90" width="280" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="460" y="119" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Component</text>
+<text x="460" y="136" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">-Dtest.groups=component</text>
+<rect x="650" y="90" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="765" y="119" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Live</text>
+<text x="765" y="136" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">-Dtest.groups=live</text>
+<rect x="920" y="90" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="1035" y="119" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">E2E</text>
+<text x="1035" y="136" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">-Dtest.groups=e2e</text>
+<rect x="920" y="240" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="1035" y="269" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">E2E coverage 100 %</text>
+<text x="1035" y="286" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">line + branch</text>
+<rect x="650" y="240" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="765" y="269" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">PIT mutation 100 %</text>
+<text x="765" y="286" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">unit + component</text>
+<rect x="40" y="240" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="155" y="269" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Spotless</text>
+<text x="155" y="286" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">format check</text>
+<rect x="40" y="390" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="155" y="419" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">SpotBugs</text>
+<text x="155" y="436" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">static analysis</text>
+<rect x="320" y="390" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="435" y="419" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">ArchUnit</text>
+<text x="435" y="436" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">architecture</text>
+<rect x="600" y="390" width="230" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="715" y="419" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">check_secrets.sh</text>
+<text x="715" y="436" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">secrets findings: 0</text>
+<rect x="880" y="390" width="270" height="75" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="1015" y="419" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">check_granularity.sh</text>
+<text x="1015" y="436" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Maven-only + imports</text>
+<rect x="470" y="570" width="320" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="630" y="601" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">CI ubuntu-26.04</text>
+<text x="630" y="619" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Temurin 25</text>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs></svg>

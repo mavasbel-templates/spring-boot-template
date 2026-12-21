@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+<text x="600" y="34" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#111827">Sequence: Greeting use case and persistence</text>
+<line x1="260" y1="125" x2="330" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="550" y1="125" x2="620" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="620" y1="125" x2="300" y2="280" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="620" y1="125" x2="590" y2="280" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="730" y1="160" x2="750" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="840" y1="125" x2="910" y2="280" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="1035" y1="320" x2="1035" y2="390" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="730" y1="160" x2="750" y2="390" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="620" y1="125" x2="850" y2="580" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="90" width="220" height="70" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="150" y="116" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">CLI arguments</text>
+<text x="150" y="134" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">locale name</text>
+<rect x="330" y="90" width="220" height="70" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="440" y="125" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">GreetingCli</text>
+<rect x="620" y="90" width="220" height="70" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="730" y="125" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">GreetUseCase</text>
+<rect x="40" y="240" width="260" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="170" y="271" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">LocalePort /</text>
+<text x="170" y="289" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">ResourceLocaleAdapter</text>
+<rect x="330" y="240" width="260" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="460" y="271" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">SecretsPort /</text>
+<text x="460" y="289" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">EnvSecretsAdapter</text>
+<rect x="620" y="240" width="260" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="750" y="271" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">ClockPort /</text>
+<text x="750" y="289" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">SystemClockAdapter</text>
+<rect x="910" y="240" width="250" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="1035" y="271" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">PersistencePort /</text>
+<text x="1035" y="289" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">JpaPersistenceAdapter</text>
+<rect x="910" y="390" width="250" height="70" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="1035" y="425" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">H2 database</text>
+<rect x="620" y="390" width="260" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="750" y="421" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Success output</text>
+<text x="750" y="439" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">greeting, name, date</text>
+<rect x="330" y="540" width="520" height="80" rx="8" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>
+<text x="590" y="571" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">Error contract</text>
+<text x="590" y="589" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#0f172a">exit 2 invalid / exit 3 missing config</text>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker></defs></svg>
