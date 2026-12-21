@@ -51,6 +51,24 @@ if [ -f "$readme" ]; then
     fi
   done
 
+  for source in "$root"/docs/design/*.drawio; do
+    [ -e "$source" ] || continue
+    export="$source.svg"
+    if [ ! -f "$export" ]; then
+      echo "missing diagram export: ${export#"$root"/}"
+      fail=$((fail + 1))
+      continue
+    fi
+    if [ ! "$export" -nt "$source" ]; then
+      echo "stale diagram export: ${export#"$root"/}"
+      fail=$((fail + 1))
+    fi
+    if [ "$(grep -c '<svg[^<>]*content=' "$export")" -ne 1 ]; then
+      echo "diagram export lacks embedded source: ${export#"$root"/}"
+      fail=$((fail + 1))
+    fi
+  done
+
 fi
 
 echo "readme findings: $fail"

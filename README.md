@@ -15,6 +15,10 @@ Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, layere
 
 ## Architecture
 
+![Class diagram: spring-boot-template API and persistence](docs/design/2026-12-21-07-41-spring-boot-template.drawio.svg)
+
+The class diagram shows the inbound adapters, `GreetUseCase`/`GreetService`, `PersistencePort`, `SpringDataPersistenceAdapter`, `GreetingSpringDataRepository`, `GreetingEntity` and `GreetingRecord` with their realization and association relationships. `GreetService` also depends on `LocalePort`, `SecretsPort` and `ClockPort`; those support ports are listed as fields and omitted from the class diagram for readability.
+
 - `src/main/java/com/mavasbel/template/domain/`: pure domain code with no Spring, JPA or adapter imports.
   - `models/GreetingRecord`: domain record shared by services and persistence ports.
   - `errors/`: `TemplateException`, `BadInputError`, `MissingError`.
@@ -149,18 +153,21 @@ SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello \
 
 `PersistencePort` defines `save(locale, name, greeting)` returning the new id, `findById(id)` returning `Optional<GreetingRecord>`, and `findAll()` returning `List<GreetingRecord>`. `GreetingRecord` is the port-level record shared by the use case and adapters.
 
-`SpringDataPersistenceAdapter` implements the port through Spring Data JPA repository `GreetingSpringDataRepository` and maps `GreetingRecord` to `GreetingEntity`; JPA/Hibernate and H2 stay inside `adapters/`. `InMemoryPersistenceAdapter` in test support is the fake used by unit and component tests. The live tier exercises the real Hibernate/H2 adapter, including a closed-factory dependency failure; the e2e tier exercises the Spring composition root with H2 persistence, Flyway schema migration and the REST controller.
+`SpringDataPersistenceAdapter` implements the port through Spring Data JPA repository `GreetingSpringDataRepository` and maps `GreetingRecord` to `GreetingEntity`; JPA/Hibernate, H2 and Flyway stay inside `persistence/jpa/` and `src/main/resources/db/migration/`. `InMemoryPersistenceAdapter` in test support is the fake used by unit and component tests. The live tier exercises the real Hibernate/H2 adapter, including a closed-factory dependency failure; the e2e tier exercises the Spring composition root with H2 persistence, Flyway schema migration and the REST controller.
 
 
-To replace H2 or JPA with another database/ORM, add or replace an adapter implementing `PersistencePort` in `adapters/`, wire it in `composition/TemplateConfiguration`, and keep `core/`, `ports/` and `GreetingRecord` unchanged.
+To replace H2 or JPA with another database/ORM, add or replace an adapter implementing `PersistencePort` in `persistence/` (or `adapters/` for a non-JPA store), wire it in `composition/TemplateConfiguration`, and keep `domain/`, `ports/` and `GreetingRecord` unchanged.
 
 ## Greeting flow
 
+![Sequence diagram: create greeting through Spring Data JPA](docs/design/2026-12-21-07-41-spring-boot-template-sequence-create-greeting.drawio.svg)
 
-1. `SpringBootTemplateApplication` starts `Application`, which runs `GreetingCli` with the CLI arguments and injected ports. `ApiApplication` starts the servlet container and exposes the REST controller.
-2. `GreetingCli` validates argument count and delegates to `GreetUseCase`.
-3. `GreetUseCase` validates locale/name/secret, loads the locale bundle, reads the clock and persists the greeting through `PersistencePort`.
-4. Success prints the greeting; invalid input raises `BadInputError` (exit 2) and missing or denied configuration raises `MissingError` (exit 3).
+1. `SpringBootTemplateApplication` starts `Application`, which runs `GreetingCli` with the CLI arguments and injected ports. `ApiApplication` starts the servlet container and exposes `GreetingController`.
+2. For `POST /api/greetings`, `GreetingController` validates the request body and calls `GreetUseCase.greetAndSave(locale, name)`.
+3. `GreetService` validates the name, requires the allow-listed `GREETING_WORD` secret, renders the localized template, reads the clock and calls `PersistencePort.save(locale, name, greeting)`.
+4. `SpringDataPersistenceAdapter` saves a `GreetingEntity` through `GreetingSpringDataRepository` (Spring Data JPA/Hibernate on H2, schema managed by Flyway), returns the generated id, then loads the stored record through `PersistencePort.findById(id)`.
+5. `GreetingController` returns `201 Created` with `{id, locale, name, greeting}`. Invalid payloads return `400` with `error.config_invalid`; missing or denied configuration raises `MissingError` and returns `503` with `error.missing_config`.
+6. On the CLI path, success prints the greeting; invalid input exits `2` (`BadInputError`) and missing or denied configuration exits `3` (`MissingError`).
 
 ## Test tiers
 
@@ -189,7 +196,7 @@ docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk ./mvnw
 - Format: `./mvnw -B spotless:check` (and `./mvnw -B spotless:apply` to fix).
 - Static analysis: `./mvnw -B spotbugs:check`.
 - Architecture and secrets: `bash scripts/check_arch.sh && bash scripts/check_secrets.sh`.
-- Mutation (unit + component killing tests, `core` and `adapters` targets): `./mvnw -B org.pitest:pitest-maven:mutationCoverage`, threshold 100 % killed+timeout, no survivors, no uncovered mutations.
+- Mutation (unit + component killing tests over `domain` algorithms/errors/datastructures/threading, `services`, `controllers/web`, `persistence` and `adapters` targets): `./mvnw -B org.pitest:pitest-maven:mutationCoverage`, threshold 100 % killed+timeout, no survivors, no uncovered mutations.
 - Scenario granularity and import policy: `bash scripts/check_granularity.sh` (`missing: 0`, `violations: 0`); also enforces Maven-only build (`pom.xml` + executable `mvnw`, no Gradle files) and rejects relative imports in Java/TS/Python source.
 - Build system: Maven only (`pom.xml`, Maven Wrapper `./mvnw`); do not add Gradle files. All source imports are package-qualified (`com.mavasbel.template...`); relative imports are rejected by the gate.
 
@@ -207,9 +214,9 @@ The build is Maven-only through `./mvnw`. Use JDK 25 directly or the `eclipse-te
 
 ## Adding a feature
 
-1. Define the capability in the domain: add or extend a use case in `core/` using only existing or new port interfaces.
-2. Add the port interface and its abstraction types to `ports/`. Keep Spring, JPA and external SDK types out of `core/` and `ports/`.
-3. Implement the adapter in `adapters/` and wire it in `composition/TemplateConfiguration`.
+1. Define the capability in the domain: add or extend the use-case contract in `ports/inbound/` and its implementation in `services/`, using only existing or new outbound port interfaces.
+2. Add outbound port interfaces and their abstraction types to `ports/outbound/`. Keep Spring, JPA and external SDK types out of `domain/`, `ports/` and `services/`.
+3. Implement the adapter in `adapters/` or `persistence/` and wire it in `composition/TemplateConfiguration`.
 4. Add locale messages to `src/main/resources/locales/en.json` and `es.json` when user-facing text or errors are added.
 5. Add positive and negative tests in `unit`, `component` (fakes at ports), `live` (real adapter) and `e2e` (real composition root). Tag scenarios consistently so `scripts/check_granularity.sh` can verify granularity.
 6. Run format, static analysis, architecture, secrets, all tiers, e2e coverage, mutation and granularity gates before committing.
@@ -217,9 +224,9 @@ The build is Maven-only through `./mvnw`. Use JDK 25 directly or the `eclipse-te
 ## Use recommendations
 
 - Use this template for a standalone JVM CLI/service starter that needs strict hexagonal boundaries, a JPA/H2 baseline and enforced quality gates.
-- Use the included REST inbound adapter (`ApiApplication`, `GreetingController`) as the HTTP baseline; add new endpoints in `adapters/web/` and keep business rules in `core/` and `ports/`.
+- Use the included REST inbound adapter (`ApiApplication`, `GreetingController`) as the HTTP baseline; add new endpoints in `controllers/web/` and keep business rules in `services/` and `ports/`.
 - Keep secrets in the runtime environment. Prefer an explicit `SECRETS_ALLOWED_PATHS` allow-list and never commit secret values; `.env.example` names only.
-- Keep `core` pure and replace infrastructure by swapping adapters behind ports, not by importing framework types into domain code.
+- Keep `domain/`, `ports/` and `services/` framework-neutral and replace infrastructure by swapping adapters behind ports.
 - Run mutation testing after every behavior change; kill surviving mutants with tests or document equivalent mutants with a proven reason.
 - Keep all imports package-qualified and the build Maven-only; both rules are enforced by gates.
 - Run the e2e tier last after the lower tiers are green, and verify 100 % line and branch e2e coverage.
