@@ -2,14 +2,14 @@ package com.mavasbel.template.component;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.mavasbel.template.adapters.EnvSecretsAdapter;
-import com.mavasbel.template.composition.ApplicationResult;
-import com.mavasbel.template.composition.GreetingCli;
-import com.mavasbel.template.core.GreetUseCase;
-import com.mavasbel.template.ports.ClockPort;
-import com.mavasbel.template.ports.LocalePort;
-import com.mavasbel.template.ports.PersistencePort;
-import com.mavasbel.template.ports.SecretsPort;
+import com.mavasbel.template.adapters.secrets.EnvSecretsAdapter;
+import com.mavasbel.template.controllers.cli.ApplicationResult;
+import com.mavasbel.template.controllers.cli.GreetingCli;
+import com.mavasbel.template.ports.outbound.ClockPort;
+import com.mavasbel.template.ports.outbound.LocalePort;
+import com.mavasbel.template.ports.outbound.PersistencePort;
+import com.mavasbel.template.ports.outbound.SecretsPort;
+import com.mavasbel.template.services.GreetService;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Set;
@@ -30,7 +30,7 @@ class GreetingCliComponentTest {
 
     private GreetingCli cli(Map<String, String> env, Set<String> allowed) {
         SecretsPort secrets = new EnvSecretsAdapter(env, allowed);
-        return new GreetingCli(new GreetUseCase(locale, secrets, clock, persistence), locale);
+        return new GreetingCli(new GreetService(locale, secrets, clock, persistence), locale);
     }
 
     @Test

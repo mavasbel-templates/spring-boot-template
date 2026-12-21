@@ -1,20 +1,26 @@
 package com.mavasbel.template.composition;
 
-import com.mavasbel.template.adapters.EnvSecretsAdapter;
-import com.mavasbel.template.adapters.GreetingSpringDataRepository;
-import com.mavasbel.template.adapters.ResourceLocaleAdapter;
-import com.mavasbel.template.adapters.SpringDataPersistenceAdapter;
-import com.mavasbel.template.adapters.SystemClockAdapter;
-import com.mavasbel.template.core.GreetUseCase;
-import com.mavasbel.template.ports.ClockPort;
-import com.mavasbel.template.ports.LocalePort;
-import com.mavasbel.template.ports.PersistencePort;
-import com.mavasbel.template.ports.SecretsPort;
+import com.mavasbel.template.adapters.locale.ResourceLocaleAdapter;
+import com.mavasbel.template.adapters.secrets.EnvSecretsAdapter;
+import com.mavasbel.template.adapters.time.SystemClockAdapter;
+import com.mavasbel.template.controllers.cli.GreetingCli;
+import com.mavasbel.template.persistence.jpa.GreetingSpringDataRepository;
+import com.mavasbel.template.persistence.jpa.SpringDataPersistenceAdapter;
+import com.mavasbel.template.ports.inbound.GreetUseCase;
+import com.mavasbel.template.ports.outbound.ClockPort;
+import com.mavasbel.template.ports.outbound.LocalePort;
+import com.mavasbel.template.ports.outbound.PersistencePort;
+import com.mavasbel.template.ports.outbound.SecretsPort;
+import com.mavasbel.template.services.GreetService;
 import java.util.Set;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @Configuration
+@EnableJpaRepositories(basePackages = "com.mavasbel.template.persistence.jpa")
+@EntityScan(basePackages = "com.mavasbel.template.persistence.jpa")
 public class TemplateConfiguration {
 
     @Bean
@@ -42,7 +48,7 @@ public class TemplateConfiguration {
     @Bean
     public GreetUseCase greetUseCase(
             LocalePort locale, SecretsPort secrets, ClockPort clock, PersistencePort persistence) {
-        return new GreetUseCase(locale, secrets, clock, persistence);
+        return new GreetService(locale, secrets, clock, persistence);
     }
 
     @Bean

@@ -2,7 +2,7 @@ package com.mavasbel.template.unit;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
-import com.mavasbel.template.core.algorithms.MergeSort;
+import com.mavasbel.template.domain.algorithms.MergeSort;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

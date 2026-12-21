@@ -11,15 +11,14 @@ check_imports() {
         violations=$((violations + 1))
       fi
     done < <(grep -E '^import ' "$file" || true)
-  done < <(find "$root/src/main/java/com/mavasbel/template/$layer" -name '*.java' -type f | sort)
+  done < <(find "$root/src/main/java/com/mavasbel/template/$layer" -name '*.java' -type f 2>/dev/null | sort)
 }
-check_imports core "^import (java\.|static java\.|com\.mavasbel\.template\.core\.|com\.mavasbel\.template\.ports\.)"
-check_imports ports "^import (java\.|static java\.|com\.mavasbel\.template\.ports\.)"
-check_imports adapters "^import (java\.|static java\.|com\.mavasbel\.template\.adapters\.|com\.mavasbel\.template\.ports\.|com\.mavasbel\.template\.core\.|jakarta\.|org\.springframework\.|jakarta\.validation\.)"
-if grep -rn 'org.springframework' "$root/src/main/java/com/mavasbel/template/core" >/dev/null 2>&1; then
-  echo "arch violation: core imports Spring"
-  violations=$((violations + 1))
-fi
+check_imports domain "^import (java\.|static java\.|com\.mavasbel\.template\.domain\.)"
+check_imports ports "^import (java\.|static java\.|com\.mavasbel\.template\.ports\.|com\.mavasbel\.template\.domain\.)"
+check_imports services "^import (java\.|static java\.|com\.mavasbel\.template\.services\.|com\.mavasbel\.template\.ports\.|com\.mavasbel\.template\.domain\.)"
+check_imports adapters "^import (java\.|static java\.|com\.mavasbel\.template\.adapters\.|com\.mavasbel\.template\.ports\.|com\.mavasbel\.template\.domain\.)"
+check_imports persistence "^import (java\.|static java\.|com\.mavasbel\.template\.persistence\.|com\.mavasbel\.template\.ports\.|com\.mavasbel\.template\.domain\.|jakarta\.|org\.springframework\.)"
+check_imports controllers "^import (java\.|static java\.|com\.mavasbel\.template\.controllers\.|com\.mavasbel\.template\.ports\.|com\.mavasbel\.template\.domain\.|jakarta\.validation\.|org\.springframework\.)"
 if [ "$violations" -ne 0 ]; then
   echo "arch violations: $violations"
   exit 1

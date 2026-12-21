@@ -1,7 +1,7 @@
 package com.mavasbel.template.testsupport;
 
-import com.mavasbel.template.ports.GreetingRecord;
-import com.mavasbel.template.ports.PersistencePort;
+import com.mavasbel.template.domain.models.GreetingRecord;
+import com.mavasbel.template.ports.outbound.PersistencePort;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;

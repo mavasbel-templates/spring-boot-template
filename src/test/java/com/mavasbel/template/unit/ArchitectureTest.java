@@ -16,29 +16,44 @@ class ArchitectureTest {
             .importPackages("com.mavasbel.template");
 
     @Test
-    void coreDependsOnlyOnJavaAndCore() {
+    void domainDependsOnlyOnJavaAndDomain() {
         noClasses()
                 .that()
-                .resideInAPackage("com.mavasbel.template.core..")
+                .resideInAPackage("com.mavasbel.template.domain..")
                 .should()
                 .dependOnClassesThat()
-                .resideOutsideOfPackages("java..", "com.mavasbel.template.core..", "com.mavasbel.template.ports..")
+                .resideOutsideOfPackages("java..", "com.mavasbel.template.domain..")
                 .check(classes);
     }
 
     @Test
-    void portsDependOnlyOnJava() {
+    void portsDependOnlyOnJavaPortsAndDomain() {
         noClasses()
                 .that()
                 .resideInAPackage("com.mavasbel.template.ports..")
                 .should()
                 .dependOnClassesThat()
-                .resideOutsideOfPackages("java..", "com.mavasbel.template.ports..")
+                .resideOutsideOfPackages("java..", "com.mavasbel.template.ports..", "com.mavasbel.template.domain..")
                 .check(classes);
     }
 
     @Test
-    void adaptersDoNotDependOnSpringOrComposition() {
+    void servicesDependOnlyOnJavaPortsAndDomain() {
+        noClasses()
+                .that()
+                .resideInAPackage("com.mavasbel.template.services..")
+                .should()
+                .dependOnClassesThat()
+                .resideOutsideOfPackages(
+                        "java..",
+                        "com.mavasbel.template.services..",
+                        "com.mavasbel.template.ports..",
+                        "com.mavasbel.template.domain..")
+                .check(classes);
+    }
+
+    @Test
+    void adaptersDependOnlyOnJavaAdaptersPortsAndDomain() {
         noClasses()
                 .that()
                 .resideInAPackage("com.mavasbel.template.adapters..")
@@ -48,8 +63,40 @@ class ArchitectureTest {
                         "java..",
                         "com.mavasbel.template.adapters..",
                         "com.mavasbel.template.ports..",
-                        "com.mavasbel.template.core..",
+                        "com.mavasbel.template.domain..")
+                .check(classes);
+    }
+
+    @Test
+    void persistenceDependsOnlyOnJavaPersistencePortsDomainJpaAndSpring() {
+        noClasses()
+                .that()
+                .resideInAPackage("com.mavasbel.template.persistence..")
+                .should()
+                .dependOnClassesThat()
+                .resideOutsideOfPackages(
+                        "java..",
+                        "com.mavasbel.template.persistence..",
+                        "com.mavasbel.template.ports..",
+                        "com.mavasbel.template.domain..",
                         "jakarta..",
+                        "org.springframework..")
+                .check(classes);
+    }
+
+    @Test
+    void controllersDependOnPortsDomainAndWebFrameworkOnly() {
+        noClasses()
+                .that()
+                .resideInAPackage("com.mavasbel.template.controllers..")
+                .should()
+                .dependOnClassesThat()
+                .resideOutsideOfPackages(
+                        "java..",
+                        "com.mavasbel.template.controllers..",
+                        "com.mavasbel.template.ports..",
+                        "com.mavasbel.template.domain..",
+                        "jakarta.validation..",
                         "org.springframework..")
                 .check(classes);
     }

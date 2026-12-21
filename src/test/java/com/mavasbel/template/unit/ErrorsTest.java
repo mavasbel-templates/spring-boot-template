@@ -2,8 +2,8 @@ package com.mavasbel.template.unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.mavasbel.template.core.errors.BadInputError;
-import com.mavasbel.template.core.errors.MissingError;
+import com.mavasbel.template.domain.errors.BadInputError;
+import com.mavasbel.template.domain.errors.MissingError;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

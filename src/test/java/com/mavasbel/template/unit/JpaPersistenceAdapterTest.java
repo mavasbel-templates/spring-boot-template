@@ -11,9 +11,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.mavasbel.template.adapters.GreetingEntity;
-import com.mavasbel.template.adapters.JpaPersistenceAdapter;
-import com.mavasbel.template.ports.GreetingRecord;
+import com.mavasbel.template.domain.models.GreetingRecord;
+import com.mavasbel.template.persistence.jpa.GreetingEntity;
+import com.mavasbel.template.persistence.jpa.JpaPersistenceAdapter;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;

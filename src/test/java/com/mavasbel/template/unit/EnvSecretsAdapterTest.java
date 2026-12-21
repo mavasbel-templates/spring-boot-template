@@ -3,8 +3,8 @@ package com.mavasbel.template.unit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.mavasbel.template.adapters.EnvSecretsAdapter;
-import com.mavasbel.template.core.errors.MissingError;
+import com.mavasbel.template.adapters.secrets.EnvSecretsAdapter;
+import com.mavasbel.template.domain.errors.MissingError;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Tag;

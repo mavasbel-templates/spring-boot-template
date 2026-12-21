@@ -3,14 +3,14 @@ package com.mavasbel.template.unit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.mavasbel.template.core.GreetUseCase;
-import com.mavasbel.template.core.errors.BadInputError;
-import com.mavasbel.template.core.errors.MissingError;
-import com.mavasbel.template.ports.ClockPort;
-import com.mavasbel.template.ports.GreetingRecord;
-import com.mavasbel.template.ports.LocalePort;
-import com.mavasbel.template.ports.PersistencePort;
-import com.mavasbel.template.ports.SecretsPort;
+import com.mavasbel.template.domain.errors.BadInputError;
+import com.mavasbel.template.domain.errors.MissingError;
+import com.mavasbel.template.domain.models.GreetingRecord;
+import com.mavasbel.template.ports.outbound.ClockPort;
+import com.mavasbel.template.ports.outbound.LocalePort;
+import com.mavasbel.template.ports.outbound.PersistencePort;
+import com.mavasbel.template.ports.outbound.SecretsPort;
+import com.mavasbel.template.services.GreetService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -28,7 +28,7 @@ class GreetUseCaseTest {
     @Test
     void greetsWithSecretWordDateAndName() {
         SecretsPort secrets = name -> "Hi";
-        GreetUseCase useCase = new GreetUseCase(locale, secrets, clock, persistence);
+        GreetService useCase = new GreetService(locale, secrets, clock, persistence);
         assertEquals("Hi, Ada! (2026-12-20)", useCase.greet("en", "Ada"));
     }
 
@@ -37,7 +37,7 @@ class GreetUseCaseTest {
         SecretsPort secrets = name -> {
             throw new AssertionError("secret must not be read");
         };
-        GreetUseCase useCase = new GreetUseCase(locale, secrets, clock, persistence);
+        GreetService useCase = new GreetService(locale, secrets, clock, persistence);
         assertThrows(BadInputError.class, () -> useCase.greet("en", " "));
         assertThrows(BadInputError.class, () -> useCase.greet("en", null));
     }
@@ -60,7 +60,7 @@ class GreetUseCaseTest {
                 return List.of();
             }
         };
-        GreetUseCase useCase = new GreetUseCase(locale, name -> "Hi", clock, missing);
+        GreetService useCase = new GreetService(locale, name -> "Hi", clock, missing);
         IllegalStateException error = assertThrows(IllegalStateException.class, () -> useCase.greet("en", "Ada"));
         assertEquals("missing saved greeting: 42", error.getMessage());
     }
@@ -70,7 +70,7 @@ class GreetUseCaseTest {
         SecretsPort secrets = name -> {
             throw new MissingError("error.missing_config", name);
         };
-        GreetUseCase useCase = new GreetUseCase(locale, secrets, clock, persistence);
+        GreetService useCase = new GreetService(locale, secrets, clock, persistence);
         assertThrows(MissingError.class, () -> useCase.greet("en", "Ada"));
     }
 }

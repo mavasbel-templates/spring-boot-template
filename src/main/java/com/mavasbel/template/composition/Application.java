@@ -1,6 +1,7 @@
 package com.mavasbel.template.composition;
 
-import com.mavasbel.template.SpringBootTemplateApplication;
+import com.mavasbel.template.controllers.cli.ApplicationResult;
+import com.mavasbel.template.controllers.cli.GreetingCli;
 import java.util.Map;
 import org.springframework.boot.Banner;
 import org.springframework.boot.WebApplicationType;

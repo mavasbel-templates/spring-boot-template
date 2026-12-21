@@ -3,9 +3,9 @@ package com.mavasbel.template.unit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import com.mavasbel.template.core.datastructures.Node;
-import com.mavasbel.template.core.datastructures.Queue;
-import com.mavasbel.template.core.datastructures.Stack;
+import com.mavasbel.template.domain.datastructures.Node;
+import com.mavasbel.template.domain.datastructures.Queue;
+import com.mavasbel.template.domain.datastructures.Stack;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

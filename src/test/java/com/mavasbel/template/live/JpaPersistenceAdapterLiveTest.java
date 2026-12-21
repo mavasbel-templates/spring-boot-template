@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.mavasbel.template.adapters.GreetingEntity;
-import com.mavasbel.template.adapters.JpaPersistenceAdapter;
-import com.mavasbel.template.ports.GreetingRecord;
+import com.mavasbel.template.domain.models.GreetingRecord;
+import com.mavasbel.template.persistence.jpa.GreetingEntity;
+import com.mavasbel.template.persistence.jpa.JpaPersistenceAdapter;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.Optional;
 import org.hibernate.SessionFactory;

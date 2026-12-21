@@ -105,8 +105,8 @@
 							<dataFile>${jacoco.exec.file}</dataFile>
 							<outputDirectory>${project.build.directory}/reports/jacoco-e2e</outputDirectory>
 							<excludes>
-								<exclude>com/mavasbel/template/SpringBootTemplateApplication.class</exclude>
-								<exclude>com/mavasbel/template/ApiApplication.class</exclude>
+								<exclude>com/mavasbel/template/composition/SpringBootTemplateApplication.class</exclude>
+								<exclude>com/mavasbel/template/composition/ApiApplication.class</exclude>
 							</excludes>
 						</configuration>
 					</execution>
@@ -117,8 +117,8 @@
 						<configuration>
 							<dataFile>${jacoco.exec.file}</dataFile>
 							<excludes>
-								<exclude>com/mavasbel/template/SpringBootTemplateApplication.class</exclude>
-								<exclude>com/mavasbel/template/ApiApplication.class</exclude>
+								<exclude>com/mavasbel/template/composition/SpringBootTemplateApplication.class</exclude>
+								<exclude>com/mavasbel/template/composition/ApiApplication.class</exclude>
 							</excludes>
 							<rules>
 								<rule>
@@ -146,7 +146,13 @@
 				</dependencies>
 				<configuration>
 					<targetClasses>
-						<param>com.mavasbel.template.core.**</param>
+						<param>com.mavasbel.template.domain.algorithms.**</param>
+						<param>com.mavasbel.template.domain.datastructures.**</param>
+						<param>com.mavasbel.template.domain.errors.**</param>
+						<param>com.mavasbel.template.domain.threading.**</param>
+						<param>com.mavasbel.template.services.**</param>
+						<param>com.mavasbel.template.controllers.web.**</param>
+						<param>com.mavasbel.template.persistence.**</param>
 						<param>com.mavasbel.template.adapters.**</param>
 					</targetClasses>
 					<targetTests>

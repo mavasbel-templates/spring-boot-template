@@ -3,11 +3,11 @@ package com.mavasbel.template.live;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.mavasbel.template.adapters.EnvSecretsAdapter;
-import com.mavasbel.template.adapters.ResourceLocaleAdapter;
-import com.mavasbel.template.adapters.SystemClockAdapter;
-import com.mavasbel.template.core.errors.BadInputError;
-import com.mavasbel.template.core.errors.MissingError;
+import com.mavasbel.template.adapters.locale.ResourceLocaleAdapter;
+import com.mavasbel.template.adapters.secrets.EnvSecretsAdapter;
+import com.mavasbel.template.adapters.time.SystemClockAdapter;
+import com.mavasbel.template.domain.errors.BadInputError;
+import com.mavasbel.template.domain.errors.MissingError;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Set;

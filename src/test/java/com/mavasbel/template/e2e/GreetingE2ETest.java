@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mavasbel.template.composition.Application;
-import com.mavasbel.template.composition.ApplicationResult;
+import com.mavasbel.template.controllers.cli.ApplicationResult;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

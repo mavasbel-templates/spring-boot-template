@@ -1,6 +1,6 @@
 # spring-boot-template
 
-Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, hexagonal `core` / `ports` / `adapters` / `composition`, four test tiers, 100 % line and branch e2e coverage, 100 % PIT mutation score over `core` and `adapters`, Apache-2.0.
+Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, layered hexagonal packages `domain` / `ports` / `services` / `controllers` / `persistence` / `adapters` / `composition`, four test tiers, 100 % line and branch e2e coverage, 100 % PIT mutation score over business and adapter layers, Apache-2.0.
 
 ## Screenshots
 
@@ -15,15 +15,22 @@ Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, hexago
 
 ## Architecture
 
-- `src/main/java/com/mavasbel/template/core/`: pure domain code with no Spring or adapter imports: `GreetUseCase`, `errors`, algorithms `MergeSort` and `QuickSort`, collections `Node`, `Queue`, `Stack`, and `RunnableCallableExecutor`.
-- `src/main/java/com/mavasbel/template/ports/`: `LocalePort`, `SecretsPort`, `ClockPort`, `PersistencePort` (`save`, `findById`, `GreetingRecord`).
-- `src/main/java/com/mavasbel/template/adapters/`: `ResourceLocaleAdapter` (`en`/`es` bundles), `EnvSecretsAdapter` (deny by default), `SystemClockAdapter`, `SpringDataPersistenceAdapter` (Spring Data JPA `GreetingSpringDataRepository` behind `PersistencePort`, H2 runtime), `JpaPersistenceAdapter` (direct Hibernate/JPA adapter), and `web/` REST inbound adapter (`GreetingController`, validation DTOs, exception mapper).
-- `src/main/java/com/mavasbel/template/composition/`: `TemplateConfiguration` wires beans, `GreetingCli` maps errors to exit codes, `Application` starts the Spring context and runs the CLI.
-- `src/main/java/com/mavasbel/template/SpringBootTemplateApplication.java`: CLI JVM entry point.
-- `src/main/java/com/mavasbel/template/ApiApplication.java`: HTTP API JVM entry point (`spring-boot-starter-web`).
+- `src/main/java/com/mavasbel/template/domain/`: pure domain code with no Spring, JPA or adapter imports.
+  - `models/GreetingRecord`: domain record shared by services and persistence ports.
+  - `errors/`: `TemplateException`, `BadInputError`, `MissingError`.
+  - `algorithms/`, `datastructures/`, `threading/`: `MergeSort`, `QuickSort`, `Node`, `Queue`, `Stack`, `RunnableCallableExecutor`.
+- `src/main/java/com/mavasbel/template/ports/`: interfaces abstracting every boundary.
+  - `inbound/GreetUseCase`: inbound service contract.
+  - `outbound/`: `LocalePort`, `SecretsPort`, `ClockPort`, `PersistencePort`.
+- `src/main/java/com/mavasbel/template/services/`: use-case implementations; `GreetService` implements `GreetUseCase` and depends only on outbound ports and domain models.
+- `src/main/java/com/mavasbel/template/controllers/`: inbound adapters.
+  - `web/`: `GreetingController`, validation DTOs, exception mapper and `GreetingNotFound`.
+  - `cli/`: `GreetingCli` maps errors to exit codes; `ApplicationResult` carries CLI results.
+- `src/main/java/com/mavasbel/template/persistence/`: JPA/ORM persistence implementations; `jpa/GreetingEntity`, `GreetingSpringDataRepository`, `SpringDataPersistenceAdapter` (Spring Data JPA behind `PersistencePort`) and `JpaPersistenceAdapter` (direct Hibernate/JPA).
+- `src/main/java/com/mavasbel/template/adapters/`: remaining outbound implementations: `locale/ResourceLocaleAdapter` (`en`/`es` bundles), `secrets/EnvSecretsAdapter` (deny by default), `time/SystemClockAdapter`.
+- `src/main/java/com/mavasbel/template/composition/`: the only wiring root; `TemplateConfiguration` wires interfaces to implementations, `Application` runs the CLI, `SpringBootTemplateApplication` is the CLI entry point, `ApiApplication` is the HTTP API entry point.
 
-
-Core and ports contain no Spring or JPA imports. `core` depends only on `ports`; `adapters` implement ports; `composition` is the only wiring root.
+Interfaces live in `ports/` and `domain/` contains no framework imports. `services` depends on ports and domain only; `controllers`, `persistence` and `adapters` implement or call ports; `composition` is the only wiring root.
 
 ## Quick start
 
@@ -58,7 +65,7 @@ Run the API (default port 8080):
 
 ```bash
 SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello \
-  ./mvnw -B -q spring-boot:run -Dspring-boot.run.main-class=com.mavasbel.template.ApiApplication
+  ./mvnw -B -q spring-boot:run -Dspring-boot.run.main-class=com.mavasbel.template.composition.ApiApplication
 ```
 
 | Method | Path | Behavior |
@@ -101,7 +108,7 @@ Values come from the runtime environment; `.env.example` lists names only.
 | `SECRETS_ALLOWED_PATHS` | When reading any secret | Comma-separated allow-list of environment names; empty or unset denies every secret. |
 | `GREETING_WORD` | When greeting | Secret word inserted into the greeting; must be allowed by `SECRETS_ALLOWED_PATHS` and non-blank. |
 
-Persistence uses the `PersistencePort` in `ports/` with `SpringDataPersistenceAdapter` and `GreetingSpringDataRepository` in `adapters/` (Spring Data JPA/Hibernate ORM; H2 in-memory datasource configured in `application.properties`, schema created by Flyway migration `src/main/resources/db/migration/V1__initial.sql`, Hibernate validates it on startup). `JpaPersistenceAdapter` remains a direct Hibernate/JPA adapter behind the same port. Core and ports contain no JPA or Spring imports; tests use `InMemoryPersistenceAdapter` for component/unit flows and real Hibernate/H2 in live/e2e tiers. No database configuration name is required.
+Persistence uses `PersistencePort` in `ports/outbound/` with `SpringDataPersistenceAdapter` and `GreetingSpringDataRepository` in `persistence/jpa/` (Spring Data JPA/Hibernate ORM; H2 in-memory datasource configured in `application.properties`, schema created by Flyway migration `src/main/resources/db/migration/V1__initial.sql`, Hibernate validates it on startup). `JpaPersistenceAdapter` remains a direct Hibernate/JPA adapter behind the same port. Domain, ports and services contain no JPA or Spring imports; tests use `InMemoryPersistenceAdapter` for component/unit flows and real Hibernate/H2 in live/e2e tiers. No database configuration name is required.
 
 Run (Maven only): `SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello ./mvnw -B -q spring-boot:run -Dspring-boot.run.arguments="en Ada"`.
 

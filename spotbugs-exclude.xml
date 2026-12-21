@@ -1,17 +1,17 @@
 <FindBugsFilter>
   <Match>
-    <Class name="com.mavasbel.template.SpringBootTemplateApplication"/>
+    <Class name="com.mavasbel.template.composition.SpringBootTemplateApplication"/>
   </Match>
   <Match>
-    <Class name="com.mavasbel.template.core.datastructures.Node"/>
+    <Class name="com.mavasbel.template.domain.datastructures.Node"/>
     <Bug pattern="EI_EXPOSE_REP"/>
   </Match>
   <Match>
-    <Class name="com.mavasbel.template.core.datastructures.Node"/>
+    <Class name="com.mavasbel.template.domain.datastructures.Node"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>
-    <Class name="com.mavasbel.template.adapters.JpaPersistenceAdapter"/>
+    <Class name="com.mavasbel.template.persistence.jpa.JpaPersistenceAdapter"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
 </FindBugsFilter>
