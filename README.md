@@ -4,7 +4,7 @@ Hardened Spring Boot template: Java 25, Spring Boot 4.2.1, Maven Wrapper, hexago
 
 ## Screenshots
 
-Original screenshots of the Spring Boot application running in Eclipse and VS Code are preserved unchanged from the legacy repository (pre-`185c9244` README, source URLs `java_springboot_eclipse.png` and `java_springboot_vscode.png` on `githubprojectsfiles.s3.us-west-1.amazonaws.com`).
+Original screenshots of the Spring Boot application running in Eclipse and VS Code, preserved unchanged from the repository history.
 
 ### Eclipse
 
@@ -22,7 +22,6 @@ Original screenshots of the Spring Boot application running in Eclipse and VS Co
 - `src/main/java/com/mavasbel/template/composition/`: `TemplateConfiguration` wires beans, `GreetingCli` maps errors to exit codes, `Application` starts the Spring context and runs the CLI.
 - `src/main/java/com/mavasbel/template/SpringBootTemplateApplication.java`: JVM entry point.
 
-![Architecture: Hexagonal dependency graph](docs/diagrams/architecture.drawio.svg)
 
 Core and ports contain no Spring or JPA imports. `core` depends only on `ports`; `adapters` implement ports; `composition` is the only wiring root.
 
@@ -127,13 +126,11 @@ SECRETS_ALLOWED_PATHS=GREETING_WORD GREETING_WORD=Hello \
 
 `JpaPersistenceAdapter` implements the port using `EntityManagerFactory` and maps `GreetingRecord` to `GreetingEntity`; JPA/Hibernate and H2 stay inside the adapter. `InMemoryPersistenceAdapter` in test support is the fake used by unit and component tests. The live tier exercises the real Hibernate/H2 adapter, including a closed-factory dependency failure; the e2e tier exercises the Spring composition root with H2 persistence.
 
-![Data model: Persistence port and ORM mapping](docs/diagrams/data-model.drawio.svg)
 
 To replace H2 or JPA with another database/ORM, add or replace an adapter implementing `PersistencePort` in `adapters/`, wire it in `composition/TemplateConfiguration`, and keep `core/`, `ports/` and `GreetingRecord` unchanged.
 
 ## Greeting flow
 
-![Sequence: Greeting use case and persistence](docs/diagrams/sequence-greet.drawio.svg)
 
 1. `SpringBootTemplateApplication` starts `Application`, which runs `GreetingCli` with the CLI arguments and injected ports.
 2. `GreetingCli` validates argument count and delegates to `GreetUseCase`.
@@ -163,7 +160,6 @@ docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk ./mvnw
 
 ## Quality gates
 
-![Flowchart: Four test tiers and quality gates](docs/diagrams/test-gates.drawio.svg)
 
 - Format: `./mvnw -B spotless:check` (and `./mvnw -B spotless:apply` to fix).
 - Static analysis: `./mvnw -B spotbugs:check`.
@@ -181,7 +177,6 @@ docker run --rm -v "$PWD":/workspace -w /workspace eclipse-temurin:25-jdk \
 
 ## Build and run flow
 
-![Flowchart: Build and run paths](docs/diagrams/run-flow.drawio.svg)
 
 The build is Maven-only through `./mvnw`. Use JDK 25 directly or the `eclipse-temurin:25-jdk` image so the compiler and test runtime match CI. Configuration comes from environment variables; `SECRETS_ALLOWED_PATHS` gates access to `GREETING_WORD`.
 
